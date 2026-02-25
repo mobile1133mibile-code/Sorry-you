@@ -1,0 +1,69 @@
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+
+let yesSize = 1;
+let difficulty = 140; // ระยะหนีเริ่มต้น
+
+// กดให้อภัย
+yesBtn.addEventListener("click", function() {
+  createHearts(60);
+  document.querySelector(".container").innerHTML = `
+    <h1>ขอบคุณนะ ❤️</h1>
+    <p>ในที่สุดก็ยอมให้อภัยแล้ว 💞</p>
+  `;
+});
+
+// ฟังก์ชันหนี
+function moveButton() {
+  const maxX = window.innerWidth - noBtn.offsetWidth;
+  const maxY = window.innerHeight - noBtn.offsetHeight;
+
+  noBtn.style.position = "absolute";
+  noBtn.style.left = Math.random() * maxX + "px";
+  noBtn.style.top = Math.random() * maxY + "px";
+
+  // ปุ่ม yes โตเร็วมาก
+  yesSize += 0.5;
+  yesBtn.style.transform = `scale(${yesSize})`;
+
+  // ทำให้งอนนานขึ้นเรื่อย ๆ
+  difficulty += 20;
+}
+
+// ตรวจจับเมาส์เข้าใกล้
+document.addEventListener("mousemove", (e) => {
+  const rect = noBtn.getBoundingClientRect();
+  const distance = Math.hypot(
+    e.clientX - (rect.left + rect.width/2),
+    e.clientY - (rect.top + rect.height/2)
+  );
+
+  if (distance < difficulty) {
+    moveButton();
+  }
+});
+
+// มือถือ
+noBtn.addEventListener("touchstart", moveButton);
+
+// กดโดนก็หนี
+noBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  moveButton();
+});
+
+// สร้างหัวใจ
+function createHearts(count) {
+  for (let i = 0; i < count; i++) {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.top = window.innerHeight + "px";
+    heart.style.fontSize = (20 + Math.random() * 30) + "px";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 2000);
+  }
+}
+</script>
